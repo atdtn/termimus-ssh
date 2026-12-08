@@ -1,5 +1,5 @@
 import type { IDecoration, IMarker, Terminal } from "@xterm/xterm";
-import type { TerminalSemanticColors } from "../terminalThemes";
+import type { HighlightColors } from "../terminalThemes";
 import type { HighlightSettings } from "../../stores/terminalThemeMigrate";
 import { BUILTIN_PROFILES } from "./builtins";
 import { nextScanDelay, readLogicalLines, spansToSegments, type LogicalLine } from "./cells";
@@ -10,7 +10,7 @@ import type { ColorRef, MatchRule, Span } from "./types";
 export interface HighlighterConfig {
   settings: HighlightSettings;
   profileId: string;
-  colors: TerminalSemanticColors;
+  colors: HighlightColors;
 }
 
 const MAX_LINE_LENGTH = 2000;
@@ -34,10 +34,10 @@ function toRgbHex(color: string | undefined): string | undefined {
   return hex.length === 6 ? `#${hex}` : undefined;
 }
 
-function resolveColor(ref: ColorRef | undefined, colors: TerminalSemanticColors): string | undefined {
+function resolveColor(ref: ColorRef | undefined, colors: HighlightColors): string | undefined {
   if (!ref) return undefined;
   if (ref.startsWith("#")) return toRgbHex(ref);
-  return toRgbHex(colors[ref as keyof TerminalSemanticColors]);
+  return toRgbHex(colors[ref as keyof HighlightColors]);
 }
 
 interface LiveDecoration {

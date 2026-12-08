@@ -101,6 +101,33 @@ const cases: Array<[string, Array<[string, string]>]> = [
     ],
   ],
   ["errorless terror okay", []],
+  ["node01 : ok=3 changed=1 unreachable=0 failed=0 skipped=0", [["ok", "success"]]],
+  [
+    "node02 : ok=1 changed=0 unreachable=1 failed=2",
+    [
+      ["ok", "success"],
+      ["unreachable", "error"],
+      ["failed", "error"],
+    ],
+  ],
+  ["Ran 12 tests: 0 failed, 0 errors", []],
+  [
+    "Ran 12 tests: 1 failed, 2 errors",
+    [
+      ["failed", "error"],
+      ["errors", "error"],
+    ],
+  ],
+  ["tail -f /var/log/nginx/error.log --debug", []],
+  ["C:\\logs\\error.txt php-fpm-error.log", []],
+  ["Wi-Fi not connected", []],
+  [
+    "connected to 10.0.0.1",
+    [
+      ["connected", "success"],
+      ["10.0.0.1", "ipv4"],
+    ],
+  ],
 ];
 
 for (const [line, expected] of cases) {

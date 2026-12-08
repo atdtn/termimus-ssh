@@ -5,7 +5,7 @@ import { BUILTIN_PROFILES, DEFAULT_PROFILE_ID } from "../../lib/highlight/builti
 import { resolveProfile } from "../../lib/highlight/resolve";
 import { ruleSource } from "../../lib/highlight/schema";
 import type { ColorRef } from "../../lib/highlight/types";
-import type { TerminalSemanticColors } from "../../lib/terminalThemes";
+import { resolveHighlightColors, type HighlightColors } from "../../lib/terminalThemes";
 import {
   useTerminalThemeStore,
   TERMINAL_FONT_FAMILIES,
@@ -45,8 +45,8 @@ function Toggle({
 /** Rules of the built-in profile, listed as toggles in Settings. */
 const COMMON_RULES = resolveProfile(DEFAULT_PROFILE_ID, BUILTIN_PROFILES, new Set());
 
-function colorOf(ref: ColorRef, semantic: TerminalSemanticColors): string {
-  return ref.startsWith("#") ? ref : semantic[ref as keyof TerminalSemanticColors];
+function colorOf(ref: ColorRef, colors: HighlightColors): string {
+  return ref.startsWith("#") ? ref : colors[ref as keyof HighlightColors];
 }
 
 export function TerminalThemeTab() {
@@ -348,7 +348,7 @@ export function TerminalThemeTab() {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className="h-3 w-3 rounded-full shrink-0 border border-white/20"
-                    style={{ background: colorOf(rule.color, theme.semantic) }}
+                    style={{ background: colorOf(rule.color, resolveHighlightColors(theme)) }}
                   />
                   <div className="min-w-0">
                     <p className="font-semibold text-[var(--text-primary)]">{label}</p>

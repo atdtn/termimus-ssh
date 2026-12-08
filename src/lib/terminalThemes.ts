@@ -9,7 +9,14 @@ export interface TerminalSemanticColors {
   ip: string;
   mac: string;
   command: string;
+  /** Optional; default to the theme's xterm blue / magenta / brightBlack. */
+  interface?: string;
+  keyword?: string;
+  muted?: string;
 }
+
+/** Every colour a highlight rule can name, fully resolved for a theme. */
+export type HighlightColors = Required<TerminalSemanticColors>;
 
 export interface TerminalTheme {
   id: string;
@@ -351,6 +358,16 @@ export const TERMINAL_THEMES: TerminalTheme[] = [
 ];
 
 export const DEFAULT_TERMINAL_THEME_ID = "obsidian";
+
+export function resolveHighlightColors(theme: TerminalTheme): HighlightColors {
+  const x = theme.xterm;
+  return {
+    ...theme.semantic,
+    interface: theme.semantic.interface ?? x.blue ?? theme.semantic.info,
+    keyword: theme.semantic.keyword ?? x.magenta ?? theme.semantic.debug,
+    muted: theme.semantic.muted ?? x.brightBlack ?? theme.semantic.debug,
+  };
+}
 
 export function getTerminalTheme(id: string): TerminalTheme {
   return TERMINAL_THEMES.find((t) => t.id === id) ?? TERMINAL_THEMES[0];

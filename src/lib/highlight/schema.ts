@@ -28,6 +28,9 @@ const COLOR_TOKENS: ReadonlySet<ColorToken> = new Set<ColorToken>([
   "ip",
   "mac",
   "command",
+  "interface",
+  "keyword",
+  "muted",
 ]);
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;

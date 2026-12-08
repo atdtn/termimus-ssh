@@ -8,7 +8,10 @@ export type ColorToken =
   | "debug"
   | "ip"
   | "mac"
-  | "command";
+  | "command"
+  | "interface"
+  | "keyword"
+  | "muted";
 
 export type ColorRef = ColorToken | `#${string}`;
 

@@ -28,6 +28,7 @@ import { useTerminalThemeStore } from "../../stores/useTerminalThemeStore";
 import {
   applyTerminalAppearance,
   getTerminalTheme,
+  resolveHighlightColors,
 } from "../../lib/terminalThemes";
 import { TerminalHighlighter } from "../../lib/highlight/TerminalHighlighter";
 import { DEFAULT_PROFILE_ID } from "../../lib/highlight/builtins";
@@ -1126,7 +1127,7 @@ export function XtermView({ sessionId, hostId, visible, isFocused = true }: Xter
         return {
           settings: s.highlight,
           profileId: DEFAULT_PROFILE_ID,
-          colors: getTerminalTheme(s.themeId).semantic,
+          colors: resolveHighlightColors(getTerminalTheme(s.themeId)),
         };
       });
       entry.highlighter = highlighter;

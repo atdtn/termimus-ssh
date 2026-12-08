@@ -109,3 +109,9 @@ test("examples must be a short list of non-empty text", () => {
   expect(validateRule(rule({ examples: [1] }))).not.toBeNull();
   expect(validateRule(rule({ examples: Array(11).fill("x") }))).not.toBeNull();
 });
+
+test("accepts the interface, keyword and muted colour tokens", () => {
+  for (const color of ["interface", "keyword", "muted"]) {
+    expect(validateRule(rule({ color }))).toBeNull();
+  }
+});
