@@ -88,6 +88,22 @@ const FIXTURES: Record<string, Row[]> = {
     ["2026-12-08 22:48:11 CET  Major  PEM 0 Not OK", [["Major", "junos/alarm-major"]]],
     ["## Last commit: 2026-12-08 22:00:00 CET by admin", [["## Last commit: 2026-12-08 22:00:00 CET by admin", "junos/last-commit"]]],
   ],
+  "fortios": [
+    ["FGT60F # config system interface", [["FGT60F #", "fortios/prompt"], ["config", "fortios/keyword"]]],
+    ["FGT60F (interface) # edit \"port1\"", [["FGT60F (interface) #", "fortios/prompt"], ["edit", "fortios/keyword"], ["port1", "fortios/interface"]]],
+    ["FGT60F (port1) # set ip 192.168.1.99 255.255.255.0", [["FGT60F (port1) #", "fortios/prompt"], ["set", "fortios/keyword"], ["192.168.1.99", "common/ipv4"], ["255.255.255.0", "common/ipv4"]]],
+    ["    set status disable", [["set", "fortios/keyword"], ["disable", "fortios/disable"]]],
+    ["    set status enable", [["set", "fortios/keyword"], ["enable", "fortios/enable"]]],
+    ["    next", [["next", "fortios/keyword"]]],
+    ["end", [["end", "fortios/keyword"]]],
+    ["command parse error before 'foo'", [["command parse error before 'foo'", "fortios/cli-error"]]],
+    ["Command fail. Return code -61", [["Command fail. Return code -61", "fortios/cli-error"]]],
+    ["entry not found in datasource", [["entry not found in datasource", "fortios/cli-error"]]],
+    ["        set action accept", [["set", "fortios/keyword"], ["accept", "fortios/accept"]]],
+    ["        set action deny", [["set", "fortios/keyword"], ["deny", "fortios/deny"]]],
+    ["date=2026-12-08 time=22:48:11 type=\"traffic\" subtype=\"forward\" level=\"notice\" srcip=10.0.0.5 action=\"deny\"", [["level=\"notice\"", "fortios/log-level-info"], ["10.0.0.5", "common/ipv4"], ["action=\"deny\"", "fortios/log-deny"]]],
+    ["name: port1   mode: static    ip: 192.168.1.99 255.255.255.0   status: up    netbios-forward: disable", [["port1", "fortios/interface"], ["192.168.1.99", "common/ipv4"], ["255.255.255.0", "common/ipv4"], ["up", "fortios/up"], ["disable", "fortios/disable"]]],
+  ],
 };
 
 for (const [profileId, rows] of Object.entries(FIXTURES)) {

@@ -1,0 +1,150 @@
+{
+  "format": "termimus-highlight",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "fortios",
+      "name": "FortiOS",
+      "extends": "common",
+      "rules": [
+        {
+          "id": "prompt",
+          "name": "Prompt",
+          "pattern": "^[\\w.-]+(?: \\([^)]+\\))? [#$]",
+          "color": "command",
+          "priority": 85,
+          "examples": ["FGT60F #", "FGT60F (interface) #", "FGT60F (port1) #"]
+        },
+        {
+          "id": "cli-error",
+          "name": "CLI errors",
+          "pattern": "Command fail\\. Return code -?\\d+|(?:command|value) parse error before '[^']*'|entry not found in datasource|node_check_object fail!.*$",
+          "flags": "i",
+          "color": "error",
+          "priority": 90,
+          "examples": ["Command fail. Return code -61", "command parse error before 'foo'", "value parse error before 'x'", "entry not found in datasource"]
+        },
+        {
+          "id": "keyword",
+          "name": "Configuration commands",
+          "pattern": "(?<=^\\s*|#\\s+)(?:config|edit|set|unset|next|end|append|select|unselect|get|show|diagnose|execute|purge|rename|clone)\\b",
+          "color": "keyword",
+          "priority": 60,
+          "examples": ["config", "edit", "set", "next", "end"]
+        },
+        {
+          "id": "log-deny",
+          "name": "Log: denied",
+          "pattern": "\\baction=\\\"(?:deny|block|blocked|dropped)\\\"",
+          "color": "error",
+          "priority": 60,
+          "examples": [
+            "action=\"deny\"",
+            "action=\"blocked\""
+          ]
+        },
+        {
+          "id": "log-accept",
+          "name": "Log: allowed",
+          "pattern": "\\baction=\\\"(?:accept|close|pass|passthrough)\\\"",
+          "color": "success",
+          "priority": 60,
+          "examples": [
+            "action=\"accept\"",
+            "action=\"close\""
+          ]
+        },
+        {
+          "id": "log-level-error",
+          "name": "Log level: error",
+          "pattern": "\\blevel=\\\"(?:emergency|alert|critical|error)\\\"",
+          "color": "error",
+          "priority": 60,
+          "examples": [
+            "level=\"error\"",
+            "level=\"critical\""
+          ]
+        },
+        {
+          "id": "log-level-warning",
+          "name": "Log level: warning",
+          "pattern": "\\blevel=\\\"warning\\\"",
+          "color": "warning",
+          "priority": 60,
+          "examples": [
+            "level=\"warning\""
+          ]
+        },
+        {
+          "id": "log-level-info",
+          "name": "Log level: notice/info",
+          "pattern": "\\blevel=\\\"(?:notice|information)\\\"",
+          "color": "info",
+          "priority": 60,
+          "examples": [
+            "level=\"notice\"",
+            "level=\"information\""
+          ]
+        },
+        {
+          "id": "interface",
+          "name": "Interfaces",
+          "pattern": "(?<![\\w.-])(?:port\\d+|wan\\d+|internal\\d*|dmz|mgmt\\d*|ha\\d*|fortilink|ssl\\.root)(?![\\w.-])",
+          "color": "interface",
+          "priority": 65,
+          "examples": ["port1", "wan1", "internal", "dmz", "fortilink", "ssl.root"]
+        },
+        {
+          "id": "enable",
+          "name": "enable",
+          "pattern": "\\benable\\b",
+          "color": "success",
+          "priority": 55,
+          "examples": ["enable"]
+        },
+        {
+          "id": "disable",
+          "name": "disable",
+          "pattern": "\\bdisable\\b",
+          "color": "warning",
+          "priority": 55,
+          "examples": ["disable"]
+        },
+        {
+          "id": "accept",
+          "name": "accept",
+          "pattern": "\\baccept\\b",
+          "color": "success",
+          "priority": 55,
+          "examples": ["accept"]
+        },
+        {
+          "id": "deny",
+          "name": "deny",
+          "pattern": "\\bdeny\\b",
+          "color": "error",
+          "priority": 55,
+          "examples": ["deny"]
+        },
+        {
+          "id": "up",
+          "name": "Up",
+          "pattern": "\\bup\\b",
+          "flags": "i",
+          "color": "success",
+          "priority": 45,
+          "examples": ["up"]
+        },
+        {
+          "id": "down",
+          "name": "Down",
+          "pattern": "\\bdown\\b",
+          "flags": "i",
+          "color": "error",
+          "priority": 45,
+          "examples": ["down"]
+        }
+      ]
+    }
+  ]
+}

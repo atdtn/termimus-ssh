@@ -8,6 +8,7 @@ import rhel from "./profiles/rhel.json";
 import ciscoIos from "./profiles/cisco-ios.json";
 import dellOs10 from "./profiles/dell-os10.json";
 import junos from "./profiles/junos.json";
+import fortios from "./profiles/fortios.json";
 
 /**
  * Validates profile files. An invalid file (for example a regex feature the
@@ -32,7 +33,7 @@ export function loadProfiles(files: unknown[]): {
   return { profiles, errors };
 }
 
-const loaded = loadProfiles([common, linux, debian, rhel, ciscoIos, dellOs10, junos]);
+const loaded = loadProfiles([common, linux, debian, rhel, ciscoIos, dellOs10, junos, fortios]);
 for (const error of loaded.errors) {
   console.error(`[highlight] built-in profile skipped: ${error}`);
 }
