@@ -57,6 +57,9 @@ export const terminalEn = {
     dock: "Dock into this pane",
   },
   contextMenu: {
+    highlighting: "Highlighting: {{profile}}",
+    highlightingOff: "Off",
+    highlightingHostDefault: "Host default",
     copy: "Copy",
     paste: "Paste",
     selectAll: "Select All",

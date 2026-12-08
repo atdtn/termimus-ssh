@@ -1,9 +1,11 @@
 import { Palette, Type, Highlighter, RotateCcw, Check, Clipboard } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TERMINAL_THEMES } from "../../lib/terminalThemes";
 import { BUILTIN_PROFILES, DEFAULT_PROFILE_ID } from "../../lib/highlight/builtins";
 import { resolveProfile } from "../../lib/highlight/resolve";
 import { ruleSource } from "../../lib/highlight/schema";
+import { PROFILE_ORDER, profileLabel } from "../../lib/highlight/labels";
 import type { ColorRef } from "../../lib/highlight/types";
 import { resolveHighlightColors, type HighlightColors } from "../../lib/terminalThemes";
 import {
@@ -42,8 +44,6 @@ function Toggle({
   );
 }
 
-/** Rules of the built-in profile, listed as toggles in Settings. */
-const COMMON_RULES = resolveProfile(DEFAULT_PROFILE_ID, BUILTIN_PROFILES, new Set());
 
 function colorOf(ref: ColorRef, colors: HighlightColors): string {
   return ref.startsWith("#") ? ref : colors[ref as keyof HighlightColors];
@@ -56,6 +56,12 @@ export function TerminalThemeTab() {
   const font = useTerminalThemeStore((s) => s.font);
   const setFont = useTerminalThemeStore((s) => s.setFont);
   const highlight = useTerminalThemeStore((s) => s.highlight);
+  const [rulesProfile, setRulesProfile] = useState(DEFAULT_PROFILE_ID);
+  // Rules of the chosen built-in profile (inherited ones included), as toggles.
+  const profileRules = useMemo(
+    () => resolveProfile(rulesProfile, BUILTIN_PROFILES, new Set()),
+    [rulesProfile]
+  );
   const setHighlightSettings = useTerminalThemeStore((s) => s.setHighlightSettings);
   const setBuiltinRuleEnabled = useTerminalThemeStore((s) => s.setBuiltinRuleEnabled);
   const resetDefaults = useTerminalThemeStore((s) => s.resetDefaults);
@@ -334,10 +340,35 @@ export function TerminalThemeTab() {
               />
             </div>
           ))}
-          {COMMON_RULES.map((rule) => {
-            const label = t(`settings.terminal.highlightRules.${rule.id}`, {
-              defaultValue: rule.name ?? rule.id,
-            });
+          <div
+            className={`px-5 py-2.5 flex items-center justify-between gap-4 ${
+              highlight.enabled ? "" : "opacity-50 pointer-events-none"
+            }`}
+          >
+            <div className="min-w-0">
+              <p className="font-semibold text-[var(--text-primary)]">
+                {t("settings.terminal.highlightProfileRules")}
+              </p>
+              <p className="text-[10px] text-[var(--text-muted)]">
+                {t("settings.terminal.highlightProfileRulesDesc")}
+              </p>
+            </div>
+            <div className="w-56 shrink-0">
+              <CustomSelect
+                value={rulesProfile}
+                onChange={setRulesProfile}
+                options={PROFILE_ORDER.map((id) => ({ value: id, label: profileLabel(t, id) }))}
+              />
+            </div>
+          </div>
+          {profileRules.map((rule) => {
+            // Common rules have translated names; vendor rule names are
+            // technical terms kept as written in the profile.
+            const label = rule.qualifiedId.startsWith("common/")
+              ? t(`settings.terminal.highlightRules.${rule.id}`, {
+                  defaultValue: rule.name ?? rule.id,
+                })
+              : rule.name ?? rule.id;
             return (
               <div
                 key={rule.qualifiedId}

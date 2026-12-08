@@ -9,7 +9,8 @@ import type { ColorRef, MatchRule, Span } from "./types";
 
 export interface HighlighterConfig {
   settings: HighlightSettings;
-  profileId: string;
+  /** `null` = highlighting off for this session. */
+  profileId: string | null;
   colors: HighlightColors;
 }
 
@@ -156,11 +157,11 @@ export class TerminalHighlighter {
   }
 
   private currentRuleSet(config: HighlighterConfig): RuleSet {
-    const key = `${config.profileId}|${config.settings.disabledBuiltinRules.join(",")}`;
+    const key = `${config.profileId ?? "off"}|${config.settings.disabledBuiltinRules.join(",")}`;
     if (this.ruleSet?.key !== key) {
       let resolved: ResolvedRule[] = [];
       try {
-        resolved = resolveProfile(
+        resolved = config.profileId === null ? [] : resolveProfile(
           config.profileId,
           BUILTIN_PROFILES,
           new Set(config.settings.disabledBuiltinRules)

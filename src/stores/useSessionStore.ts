@@ -28,6 +28,8 @@ export interface SshTab {
   hostLabel: string;
   /** Title set by the program running in the terminal (OSC 0/2). Absent when no title is set. */
   oscTitle?: string;
+  /** Highlight profile chosen for this session only ("off" or a profile id). Not saved. */
+  highlightProfile?: string;
   hostAddress: string;
   connected: boolean;
   connecting: boolean;
@@ -130,6 +132,7 @@ interface SessionState {
   setSessionError: (sessionId: string, error: string) => void;
   /** Records the title a program set via OSC 0/2 for a tab; an empty title clears it. */
   setSessionTitle: (sessionId: string, title: string) => void;
+  setTabHighlightProfile: (sessionId: string, profileId: string | undefined) => void;
   sendTextToActiveSession: (text: string) => Promise<boolean>;
   /**
    * Writes an AI-generated command to ONE session (never broadcast). The
@@ -880,6 +883,14 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         ),
       };
     });
+  },
+
+  setTabHighlightProfile: (sessionId: string, profileId: string | undefined) => {
+    set((state) => ({
+      tabs: state.tabs.map((t) =>
+        t.id === sessionId ? { ...t, highlightProfile: profileId } : t
+      ),
+    }));
   },
 
   toggleGroupBroadcast: (groupId?: string) => {

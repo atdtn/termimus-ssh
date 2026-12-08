@@ -19,6 +19,8 @@ import {
   Check,
   Search,
   Sparkles,
+  Highlighter,
+  ChevronRight,
 } from "lucide-react";
 import { api, type Host } from "../../lib/api";
 import { useSessionStore, ADHOC_HOST_PREFIX } from "../../stores/useSessionStore";
@@ -31,7 +33,9 @@ import {
   resolveHighlightColors,
 } from "../../lib/terminalThemes";
 import { TerminalHighlighter } from "../../lib/highlight/TerminalHighlighter";
-import { DEFAULT_PROFILE_ID } from "../../lib/highlight/builtins";
+import { BUILTIN_PROFILES } from "../../lib/highlight/builtins";
+import { effectiveProfileId, OFF } from "../../lib/highlight/select";
+import { PROFILE_ORDER, profileLabel } from "../../lib/highlight/labels";
 import { findPaneContainingTab } from "../../lib/layoutTree";
 import { ConnectionProgress, ConnectionLog } from "./ConnectionProgress";
 import { TerminalSearchBar } from "./TerminalSearchBar";
@@ -356,6 +360,23 @@ export function applyTerminalThemeToAll() {
       // one bad instance must not break the rest
     }
   }
+}
+
+const IS_WINDOWS =
+  typeof navigator !== "undefined" && /Windows|Win32|Win64/i.test(navigator.userAgent);
+
+/** Highlight profile this session uses right now (`null` = off). */
+function sessionHighlightProfile(sessionId: string, hostId: string): string | null {
+  const tab = useSessionStore.getState().tabs.find((t) => t.id === sessionId);
+  const host = useHostStore.getState().hosts.find((h) => h.id === hostId);
+  return effectiveProfileId({
+    override: tab?.highlightProfile,
+    hostSetting: host?.highlight_profile,
+    osIcon: host?.os_icon,
+    isLocal: sessionId.startsWith("local-") || Boolean(tab?.isLocal),
+    isWindows: IS_WINDOWS,
+    isKnown: (id) => BUILTIN_PROFILES.has(id),
+  });
 }
 
 function checkIsMac(): boolean {
@@ -721,6 +742,8 @@ export function XtermView({ sessionId, hostId, visible, isFocused = true }: Xter
     hasSelection: boolean;
   } | null>(null);
   const [copyToast, setCopyToast] = useState<string | null>(null);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const setTabHighlightProfile = useSessionStore((s) => s.setTabHighlightProfile);
 
   const isMac = checkIsMac();
 
@@ -736,8 +759,9 @@ export function XtermView({ sessionId, hostId, visible, isFocused = true }: Xter
     e.stopPropagation();
     // When select-to-copy / right-click-to-paste is on, right-click pastes
     // directly instead of opening the menu. Uses the same debounced paste
-    // path as Ctrl+Shift+V / the menu's Paste action.
-    if (useSettingsStore.getState().selectToCopyPaste) {
+    // path as Ctrl+Shift+V / the menu's Paste action. Shift+right-click
+    // still opens the menu.
+    if (useSettingsStore.getState().selectToCopyPaste && !e.shiftKey) {
       if (termRef.current) {
         void safePasteToTerminal(termRef.current);
       }
@@ -745,7 +769,8 @@ export function XtermView({ sessionId, hostId, visible, isFocused = true }: Xter
     }
     const hasSel = Boolean(termRef.current?.hasSelection());
     const x = Math.min(e.clientX, window.innerWidth - 220);
-    const y = Math.min(e.clientY, window.innerHeight - 380);
+    const y = Math.min(e.clientY, window.innerHeight - 420);
+    setProfileMenuOpen(false);
     setContextMenu({ x, y, hasSelection: hasSel });
   };
 
@@ -1126,7 +1151,7 @@ export function XtermView({ sessionId, hostId, visible, isFocused = true }: Xter
         const s = useTerminalThemeStore.getState();
         return {
           settings: s.highlight,
-          profileId: DEFAULT_PROFILE_ID,
+          profileId: sessionHighlightProfile(sessionId, hostId),
           colors: resolveHighlightColors(getTerminalTheme(s.themeId)),
         };
       });
@@ -1257,6 +1282,24 @@ export function XtermView({ sessionId, hostId, visible, isFocused = true }: Xter
       unsub();
     };
   }, [sessionId]);
+
+  // Re-highlight when this session's profile changes (host setting, detected
+  // OS, or the per-session override from the context menu).
+  useEffect(() => {
+    let last = sessionHighlightProfile(sessionId, hostId);
+    const check = () => {
+      const next = sessionHighlightProfile(sessionId, hostId);
+      if (next === last) return;
+      last = next;
+      terminalPool.get(sessionId)?.highlighter?.refresh();
+    };
+    const unsubHosts = useHostStore.subscribe(check);
+    const unsubSessions = useSessionStore.subscribe(check);
+    return () => {
+      unsubHosts();
+      unsubSessions();
+    };
+  }, [sessionId, hostId]);
 
   const handleRetry = () => {
     const cols = lastSizeRef.current.cols || 80;
@@ -1393,6 +1436,52 @@ export function XtermView({ sessionId, hostId, visible, isFocused = true }: Xter
               {isMac ? "⌘K" : "Ctrl+Shift+K"}
             </span>
           </button>
+
+          {/* Highlighting profile (this session only) */}
+          <button
+            onClick={() => setProfileMenuOpen((v) => !v)}
+            className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 hover:bg-[var(--primary)] hover:text-black transition-colors group cursor-pointer"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <Highlighter size={13} />
+              <span className="truncate">
+                {t("terminal.contextMenu.highlighting", {
+                  profile: (() => {
+                    const id = sessionHighlightProfile(sessionId, hostId);
+                    return id ? profileLabel(t, id) : t("terminal.contextMenu.highlightingOff");
+                  })(),
+                })}
+              </span>
+            </div>
+            <ChevronRight
+              size={12}
+              className={`text-[var(--text-muted)] group-hover:text-black/70 transition-transform ${profileMenuOpen ? "rotate-90" : ""}`}
+            />
+          </button>
+          {profileMenuOpen && (
+            <div className="ml-5 mb-1 max-h-48 overflow-y-auto border-l border-[var(--border)] pl-1">
+              {[
+                { value: undefined, label: t("terminal.contextMenu.highlightingHostDefault") },
+                { value: OFF, label: t("terminal.contextMenu.highlightingOff") },
+                ...PROFILE_ORDER.map((id) => ({ value: id, label: profileLabel(t, id) })),
+              ].map((opt) => {
+                const selected = tab?.highlightProfile === opt.value;
+                return (
+                  <button
+                    key={opt.value ?? "__host"}
+                    onClick={() => {
+                      setTabHighlightProfile(sessionId, opt.value);
+                      setContextMenu(null);
+                    }}
+                    className="flex w-full items-center justify-between rounded-lg px-2 py-1 hover:bg-[var(--primary)] hover:text-black transition-colors cursor-pointer"
+                  >
+                    <span className="truncate">{opt.label}</span>
+                    {selected && <Check size={12} className="shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Font Size Zoom Controls */}
           <div className="flex items-center justify-between px-2.5 py-1 text-[11px] text-[var(--text-muted)] font-mono">

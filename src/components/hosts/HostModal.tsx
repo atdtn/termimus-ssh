@@ -18,6 +18,9 @@ import { api, HostInput } from "../../lib/api";
 import { DistroBadge, DISTRO_OPTIONS } from "./DistroBadge";
 import { CustomSelect } from "../ui/CustomSelect";
 import { buildFolderTree, flattenFolderTree } from "../../lib/folderTree";
+import { BUILTIN_PROFILES } from "../../lib/highlight/builtins";
+import { AUTO, OFF, isHostSettingUnknown } from "../../lib/highlight/select";
+import { PROFILE_ORDER, profileLabel } from "../../lib/highlight/labels";
 
 interface HostModalProps {
   onOpenKeychain?: () => void;
@@ -47,6 +50,7 @@ export function HostModal({ onOpenKeychain }: HostModalProps = {}) {
   const [folderId, setFolderId] = useState<string>("");
   const [osIcon, setOsIcon] = useState<string>("");
   const [jumpHostId, setJumpHostId] = useState<string>("");
+  const [highlightProfile, setHighlightProfile] = useState<string>(AUTO);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,6 +91,7 @@ export function HostModal({ onOpenKeychain }: HostModalProps = {}) {
       setFolderId(editingHost.folder_id ?? "");
       setOsIcon(editingHost.os_icon ?? "");
       setJumpHostId(editingHost.jump_host_id ?? "");
+      setHighlightProfile(editingHost.highlight_profile || AUTO);
 
       const isKeychain = keychainItems.some(
         (i) => i.id === editingHost.credential_id
@@ -124,6 +129,7 @@ export function HostModal({ onOpenKeychain }: HostModalProps = {}) {
       setFolderId(templateHost.folder_id ?? defaultFolderId ?? "");
       setOsIcon(templateHost.os_icon ?? "");
       setJumpHostId(templateHost.jump_host_id ?? "");
+      setHighlightProfile(templateHost.highlight_profile || AUTO);
 
       // If source host used a reusable Keychain item, preserve that link.
       // If it used an anonymous inline credential, clear it so user supplies new secret.
@@ -145,6 +151,7 @@ export function HostModal({ onOpenKeychain }: HostModalProps = {}) {
       setFolderId(defaultFolderId ?? "");
       setOsIcon("");
       setJumpHostId("");
+      setHighlightProfile(AUTO);
     }
     setError(null);
   }, [editingHost, templateHost, defaultFolderId, isHostModalOpen]);
@@ -268,6 +275,7 @@ export function HostModal({ onOpenKeychain }: HostModalProps = {}) {
         folder_id: folderId || null,
         os_icon: osIcon || null,
         jump_host_id: jumpHostId || null,
+        highlight_profile: highlightProfile,
       };
 
       await saveHost(input, editingHost?.id);
@@ -708,6 +716,30 @@ export function HostModal({ onOpenKeychain }: HostModalProps = {}) {
                 </p>
               </div>
             </div>
+          </div>
+
+          {/* KEYWORD HIGHLIGHTING PROFILE */}
+          <div className="border-t border-[var(--border)] pt-4">
+            <label className="mb-1.5 block font-medium text-[var(--text-muted)]">
+              {t("hosts.modal.highlightProfileLabel")}
+            </label>
+            <CustomSelect
+              value={highlightProfile}
+              onChange={setHighlightProfile}
+              options={[
+                { value: AUTO, label: t("hosts.modal.highlightProfileAuto") },
+                { value: OFF, label: t("hosts.modal.highlightProfileOff") },
+                ...PROFILE_ORDER.map((id) => ({ value: id, label: profileLabel(t, id) })),
+                ...(isHostSettingUnknown(highlightProfile, (id) => BUILTIN_PROFILES.has(id))
+                  ? [{ value: highlightProfile, label: highlightProfile }]
+                  : []),
+              ]}
+            />
+            <p className="mt-1 text-[11px] text-[var(--text-muted)] leading-relaxed">
+              {isHostSettingUnknown(highlightProfile, (id) => BUILTIN_PROFILES.has(id))
+                ? t("hosts.modal.highlightProfileUnknown", { profile: highlightProfile })
+                : t("hosts.modal.highlightProfileDesc")}
+            </p>
           </div>
 
           {/* FOOTER ACTIONS */}

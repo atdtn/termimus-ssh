@@ -59,6 +59,9 @@ export const terminalId: typeof terminalEn = {
     dock: "Satukan ke panel ini",
   },
   contextMenu: {
+    highlighting: "Penyorotan: {{profile}}",
+    highlightingOff: "Mati",
+    highlightingHostDefault: "Bawaan host",
     copy: "Salin",
     paste: "Tempel",
     selectAll: "Pilih Semua",

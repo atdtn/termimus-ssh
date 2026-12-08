@@ -59,6 +59,9 @@ export const terminalZh: typeof terminalEn = {
     dock: "停靠至此分栏",
   },
   contextMenu: {
+    highlighting: "高亮：{{profile}}",
+    highlightingOff: "关闭",
+    highlightingHostDefault: "主机默认",
     copy: "复制",
     paste: "粘贴",
     selectAll: "全选",
