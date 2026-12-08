@@ -74,7 +74,7 @@
         {
           "id": "bgp-transit",
           "name": "BGP not established",
-          "pattern": "\\b(?:Active|Connect|Idle|OpenSent|OpenConfirm)\\b",
+          "pattern": "\\b(?:Active|Connect|Idle|OpenSent|OpenConfirm)\\b(?=(?:\\s*\\([^)]*\\))?\\s*$)",
           "color": "warning",
           "priority": 55,
           "examples": ["Active", "Idle", "OpenConfirm"]

@@ -82,7 +82,7 @@
         {
           "id": "interface",
           "name": "Interfaces",
-          "pattern": "(?<![\\w/-])(?:(?:GigabitEthernet|TenGigabitEthernet|TwentyFiveGigE|FortyGigabitEthernet|HundredGigE|FastEthernet|AppGigabitEthernet|Ethernet|Port-channel|Vlan|Loopback|Tunnel|Serial)\\s?\\d+(?:/\\d+)*|(?:Twe|Eth|Gi|Te|Fo|Hu|Fa|Po|Lo|Tu|Se|Ap)(?:\\d+(?:/\\d+)*|\\s\\d+(?:/\\d+)+))(?:\\.\\d+)?(?![\\w/])",
+          "pattern": "(?<![\\w/:-])(?:(?:GigabitEthernet|TenGigabitEthernet|TwentyFiveGigE|FortyGigabitEthernet|HundredGigE|FastEthernet|AppGigabitEthernet|Ethernet|Port-channel|Vlan|Loopback|Tunnel|Serial)\\s?\\d+(?:/\\d+)*|(?:Twe|Eth|Gi|Te|Fo|Hu|Fa|Po|Lo|Tu|Se|Ap)(?:\\d+(?:/\\d+)*|\\s\\d+(?:/\\d+)+))(?:\\.\\d+)?(?![\\w/]|:[0-9a-fA-F])",
           "flags": "i",
           "color": "interface",
           "priority": 65,
@@ -99,7 +99,7 @@
         {
           "id": "routing-transit",
           "name": "Routing: not established",
-          "pattern": "\\b(?:Idle|Active|Connect|OpenSent|OpenConfirm|2WAY|INIT|EXSTART|EXCHANGE|LOADING)\\b",
+          "pattern": "\\b(?:Idle|Active|Connect|OpenSent|OpenConfirm)\\b(?=(?:\\s*\\([^)]*\\))?\\s*$)|\\b(?:2WAY|INIT|EXSTART|EXCHANGE|LOADING)\\b",
           "color": "warning",
           "priority": 55,
           "examples": ["Idle", "Active", "OpenSent", "EXSTART"]

@@ -121,6 +121,10 @@ const cases: Array<[string, Array<[string, string]>]> = [
   ["tail -f /var/log/nginx/error.log --debug", []],
   ["C:\\logs\\error.txt php-fpm-error.log", []],
   ["Wi-Fi not connected", []],
+  ["     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored", []],
+  ["     5 input errors, 2 CRC, 0 frame", [["errors", "error"]]],
+  ["    Errors: 0, Drops: 0, Framing errors: 0, Runts: 0", []],
+  ["    Errors: 3, Drops: 0", [["Errors", "error"]]],
   [
     "connected to 10.0.0.1",
     [

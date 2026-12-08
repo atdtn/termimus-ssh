@@ -33,7 +33,7 @@
         {
           "id": "error",
           "name": "Errors",
-          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 )(?:error|errors|fail|failed|failure|failures|fatal|critical|denied|refused|exception|timeout|timed out|unreachable)(?![\\w]|=0\\b|\\.\\w|-\\w)",
+          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 (?:[\\w-]+ )?)(?:error|errors|fail|failed|failure|failures|fatal|critical|denied|refused|exception|timeout|timed out|unreachable)(?![\\w]|=0\\b|:\\s*0\\b|\\.\\w|-\\w)",
           "flags": "i",
           "color": "error",
           "priority": 50,
@@ -42,7 +42,7 @@
         {
           "id": "warning",
           "name": "Warnings",
-          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 )(?:warn|warning|warnings|deprecated|caution)(?![\\w]|=0\\b|\\.\\w|-\\w)",
+          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 (?:[\\w-]+ )?)(?:warn|warning|warnings|deprecated|caution)(?![\\w]|=0\\b|:\\s*0\\b|\\.\\w|-\\w)",
           "flags": "i",
           "color": "warning",
           "priority": 40,
@@ -51,7 +51,7 @@
         {
           "id": "success",
           "name": "Success",
-          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 )(?<!\\bnot )(?:ok|success|successful|successfully|succeeded|passed|done|completed|connected)(?![\\w]|=0\\b|\\.\\w|-\\w)",
+          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 (?:[\\w-]+ )?)(?<!\\bnot )(?:ok|success|successful|successfully|succeeded|passed|done|completed|connected)(?![\\w]|=0\\b|:\\s*0\\b|\\.\\w|-\\w)",
           "flags": "i",
           "color": "success",
           "priority": 30,
@@ -60,7 +60,7 @@
         {
           "id": "info",
           "name": "Info",
-          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 )(?:info|notice|listening|starting|started)(?![\\w]|=0\\b|\\.\\w|-\\w)",
+          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 (?:[\\w-]+ )?)(?:info|notice|listening|starting|started)(?![\\w]|=0\\b|:\\s*0\\b|\\.\\w|-\\w)",
           "flags": "i",
           "color": "info",
           "priority": 20,
@@ -69,7 +69,7 @@
         {
           "id": "debug",
           "name": "Debug",
-          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 )(?:debug|trace)(?![\\w]|=0\\b|\\.\\w|-\\w)",
+          "pattern": "(?<![\\w./\\\\-])(?<!(?:^|[\\s:,(])0 (?:[\\w-]+ )?)(?:debug|trace)(?![\\w]|=0\\b|:\\s*0\\b|\\.\\w|-\\w)",
           "flags": "i",
           "color": "debug",
           "priority": 10,

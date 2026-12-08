@@ -359,13 +359,55 @@ export const TERMINAL_THEMES: TerminalTheme[] = [
 
 export const DEFAULT_TERMINAL_THEME_ID = "obsidian";
 
+function hexToRgb(hex: string): [number, number, number] | null {
+  const m = /^#([0-9a-fA-F]{6})/.exec(hex.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
+  const [x, y] = [relativeLuminance(a), relativeLuminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+const MIN_FALLBACK_CONTRAST = 3.2;
+
+/**
+ * Palette fallbacks (e.g. brightBlack on Nord) can be nearly invisible on
+ * the theme background: blend toward the foreground until readable.
+ */
+function readableOn(color: string, background: string | undefined, foreground: string | undefined): string {
+  const c = hexToRgb(color);
+  const bg = background ? hexToRgb(background) : null;
+  const fg = foreground ? hexToRgb(foreground) : null;
+  if (!c || !bg || !fg || contrastRatio(c, bg) >= MIN_FALLBACK_CONTRAST) return color;
+  for (let t = 0.1; t <= 1.0001; t += 0.1) {
+    const mixed = c.map((v, i) => Math.round(v + (fg[i] - v) * t)) as [number, number, number];
+    if (contrastRatio(mixed, bg) >= MIN_FALLBACK_CONTRAST) {
+      return `#${mixed.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    }
+  }
+  return foreground ?? color;
+}
+
 export function resolveHighlightColors(theme: TerminalTheme): HighlightColors {
   const x = theme.xterm;
+  const fallback = (color: string | undefined, other: string) =>
+    readableOn(color ?? other, x.background, x.foreground);
   return {
     ...theme.semantic,
-    interface: theme.semantic.interface ?? x.blue ?? theme.semantic.info,
-    keyword: theme.semantic.keyword ?? x.magenta ?? theme.semantic.debug,
-    muted: theme.semantic.muted ?? x.brightBlack ?? theme.semantic.debug,
+    interface: theme.semantic.interface ?? fallback(x.blue, theme.semantic.info),
+    keyword: theme.semantic.keyword ?? fallback(x.magenta, theme.semantic.debug),
+    muted: theme.semantic.muted ?? fallback(x.brightBlack, theme.semantic.debug),
   };
 }
 

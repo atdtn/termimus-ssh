@@ -60,6 +60,10 @@ const FIXTURES: Record<string, Row[]> = {
     ["Building configuration...", [["Building configuration...", "cisco-ios/building"]]],
     ["[OK]", [["[OK]", "cisco-ios/ok-bracket"]]],
     ["Router uptime is 1 week, 2 days", []],
+    [" ipv6 address 2001:DB8:FA00::1/64", [["2001:DB8:FA00::1/64", "common/ipv6"]]],
+    ["  Link-local address: fe80::fa12:1", [["fe80::fa12:1", "common/ipv6"]]],
+    ["Po1  Lo0  Se0/0/0  Te1/1/1", [["Po1", "cisco-ios/interface"], ["Lo0", "cisco-ios/interface"], ["Se0/0/0", "cisco-ios/interface"], ["Te1/1/1", "cisco-ios/interface"]]],
+    ["Vl10   10  110 P Active  local  10.0.10.2  10.0.10.1", [["10.0.10.2", "common/ipv4"], ["10.0.10.1", "common/ipv4"]]],
     ["Load for five secs: 5%/0%", []],
   ],
   "dell-os10": [
@@ -86,6 +90,7 @@ const FIXTURES: Record<string, Row[]> = {
     ["commit complete", [["commit complete", "junos/commit-ok"]]],
     ["inactive: interfaces ge-0/0/2", [["inactive:", "junos/inactive"], ["ge-0/0/2", "junos/interface"]]],
     ["2026-12-08 22:48:11 CET  Major  PEM 0 Not OK", [["Major", "junos/alarm-major"]]],
+    ["+ = Active Route, - = Last Active, * = Both", []],
     ["## Last commit: 2026-12-08 22:00:00 CET by admin", [["## Last commit: 2026-12-08 22:00:00 CET by admin", "junos/last-commit"]]],
   ],
   "fortios": [
