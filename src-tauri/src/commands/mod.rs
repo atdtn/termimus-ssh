@@ -448,6 +448,9 @@ pub fn host_save(state: State<AppState>, input: HostInput, host_id: Option<Strin
         existing.as_ref().and_then(|h| h.os_icon.clone())
     };
     let jump_host_id = input.jump_host_id;
+    let highlight_profile = input
+        .highlight_profile
+        .or_else(|| existing.as_ref().and_then(|h| h.highlight_profile.clone()));
 
     let host = Host {
         id,
@@ -462,6 +465,7 @@ pub fn host_save(state: State<AppState>, input: HostInput, host_id: Option<Strin
         last_connected_at,
         os_icon,
         jump_host_id,
+        highlight_profile,
         created_at,
         updated_at: now,
     };

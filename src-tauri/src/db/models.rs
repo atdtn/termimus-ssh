@@ -58,6 +58,11 @@ pub struct Host {
     /// before connecting to this host.
     #[serde(default)]
     pub jump_host_id: Option<String>,
+    /// Keyword-highlighting profile: "auto", "off" or a profile id.
+    /// `None` = not set (treated as auto). Absent in bundles from older
+    /// clients, so saving `None` never overwrites a stored value.
+    #[serde(default)]
+    pub highlight_profile: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -81,6 +86,8 @@ pub struct HostInput {
     pub os_icon: Option<String>,
     #[serde(default)]
     pub jump_host_id: Option<String>,
+    #[serde(default)]
+    pub highlight_profile: Option<String>,
 }
 
 /// A Keychain entry: a named, reusable credential (SSH private key or

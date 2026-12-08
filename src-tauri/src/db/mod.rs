@@ -172,6 +172,8 @@ impl Database {
         let _ = conn.execute("ALTER TABLE hosts ADD COLUMN os_icon TEXT", []);
         // v0.5.0: bastion / jump host proxyjump
         let _ = conn.execute("ALTER TABLE hosts ADD COLUMN jump_host_id TEXT", []);
+        // v0.11: keyword-highlighting profile per host ("auto" / "off" / id)
+        let _ = conn.execute("ALTER TABLE hosts ADD COLUMN highlight_profile TEXT", []);
         // folders updated_at
         let _ = conn.execute("ALTER TABLE folders ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''", []);
         let _ = conn.execute("UPDATE folders SET updated_at = created_at WHERE updated_at = ''", []);
@@ -239,7 +241,7 @@ impl Database {
     pub fn list_hosts(&self) -> Result<Vec<Host>> {
         let conn = self.conn.lock();
         let mut stmt = conn.prepare(
-            "SELECT id, folder_id, label, address, port, username, auth_method, credential_id, tags, last_connected_at, os_icon, jump_host_id, created_at, updated_at FROM hosts ORDER BY label ASC"
+            "SELECT id, folder_id, label, address, port, username, auth_method, credential_id, tags, last_connected_at, os_icon, jump_host_id, created_at, updated_at, highlight_profile FROM hosts ORDER BY label ASC"
         )?;
 
         let hosts = stmt.query_map([], |row| {
@@ -260,6 +262,7 @@ impl Database {
                 jump_host_id: row.get(11)?,
                 created_at: row.get(12)?,
                 updated_at: row.get(13)?,
+                highlight_profile: row.get(14)?,
             })
         })?.filter_map(|r| r.ok()).collect();
 
@@ -269,7 +272,7 @@ impl Database {
     pub fn get_host(&self, id: &str) -> Result<Option<Host>> {
         let conn = self.conn.lock();
         let mut stmt = conn.prepare(
-            "SELECT id, folder_id, label, address, port, username, auth_method, credential_id, tags, last_connected_at, os_icon, jump_host_id, created_at, updated_at FROM hosts WHERE id = ?1"
+            "SELECT id, folder_id, label, address, port, username, auth_method, credential_id, tags, last_connected_at, os_icon, jump_host_id, created_at, updated_at, highlight_profile FROM hosts WHERE id = ?1"
         )?;
 
         let mut rows = stmt.query(params![id])?;
@@ -291,6 +294,7 @@ impl Database {
                 jump_host_id: row.get(11)?,
                 created_at: row.get(12)?,
                 updated_at: row.get(13)?,
+                highlight_profile: row.get(14)?,
             }))
         } else {
             Ok(None)
@@ -302,8 +306,8 @@ impl Database {
         let tags_str = serde_json::to_string(&host.tags).unwrap_or_else(|_| "[]".to_string());
 
         conn.execute(
-            "INSERT INTO hosts (id, folder_id, label, address, port, username, auth_method, credential_id, tags, last_connected_at, os_icon, jump_host_id, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+            "INSERT INTO hosts (id, folder_id, label, address, port, username, auth_method, credential_id, tags, last_connected_at, os_icon, jump_host_id, created_at, updated_at, highlight_profile)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
              ON CONFLICT(id) DO UPDATE SET
                 folder_id=excluded.folder_id,
                 label=excluded.label,
@@ -315,7 +319,8 @@ impl Database {
                 tags=excluded.tags,
                 os_icon=COALESCE(excluded.os_icon, hosts.os_icon),
                 jump_host_id=excluded.jump_host_id,
-                updated_at=excluded.updated_at",
+                updated_at=excluded.updated_at,
+                highlight_profile=COALESCE(excluded.highlight_profile, hosts.highlight_profile)",
             params![
                 host.id,
                 host.folder_id,
@@ -331,6 +336,7 @@ impl Database {
                 host.jump_host_id,
                 host.created_at,
                 host.updated_at,
+                host.highlight_profile,
             ],
         )?;
 
@@ -1308,6 +1314,18 @@ impl Database {
     }
 
     fn import_backup_bundle_inner(&self, bundle: &BackupBundle, replace_all: bool) -> Result<ImportSummary> {
+        // Hosts are deleted and re-inserted on replace_all. A bundle from an
+        // older client has no highlight_profile, so remember the local ones
+        // and restore them for hosts that come back without a value.
+        let mut kept_highlight_profiles: std::collections::HashMap<String, String> =
+            std::collections::HashMap::new();
+        if replace_all {
+            for h in self.list_hosts()? {
+                if let Some(p) = h.highlight_profile {
+                    kept_highlight_profiles.insert(h.id, p);
+                }
+            }
+        }
         {
             let conn = self.conn.lock();
             if replace_all {
@@ -1528,6 +1546,9 @@ impl Database {
                 if self.get_credential(cid)?.is_none() {
                     host.credential_id = None;
                 }
+            }
+            if host.highlight_profile.is_none() {
+                host.highlight_profile = kept_highlight_profiles.get(&host.id).cloned();
             }
             self.save_host(&host)?;
         }
@@ -1803,6 +1824,7 @@ mod tests {
             last_connected_at: None,
             os_icon: None,
             jump_host_id: None,
+            highlight_profile: None,
             created_at: T0.into(),
             updated_at: T1.into(),
         }
@@ -2169,5 +2191,64 @@ mod tests {
         // A dangling parent is dropped, not fatal: the group becomes top-level.
         assert_eq!(db.get_folder("orphan").unwrap().unwrap().parent_id, None);
         assert_eq!(db.get_host("h1").unwrap().unwrap().folder_id.as_deref(), Some("c"));
+    }
+
+    const T2: &str = "2026-03-01T00:00:00+00:00";
+
+    fn host_with_profile(id: &str, profile: Option<&str>, updated_at: &str) -> Host {
+        Host {
+            highlight_profile: profile.map(Into::into),
+            updated_at: updated_at.into(),
+            ..host(id, None, None)
+        }
+    }
+
+    #[test]
+    fn save_host_without_highlight_profile_keeps_stored_value() {
+        let db = test_db();
+        db.save_host(&host_with_profile("h1", Some("junos"), T1)).unwrap();
+        db.save_host(&host_with_profile("h1", None, T2)).unwrap();
+        assert_eq!(db.get_host("h1").unwrap().unwrap().highlight_profile.as_deref(), Some("junos"));
+    }
+
+    #[test]
+    fn bundle_round_trip_keeps_highlight_profile() {
+        let a = test_db();
+        a.save_host(&host_with_profile("h1", Some("cisco-ios"), T1)).unwrap();
+        let exported = a.export_backup_bundle("test").unwrap();
+        let b = test_db();
+        b.import_backup_bundle(&exported, true).unwrap();
+        assert_eq!(b.get_host("h1").unwrap().unwrap().highlight_profile.as_deref(), Some("cisco-ios"));
+    }
+
+    #[test]
+    fn replace_all_with_old_bundle_keeps_highlight_profile() {
+        let db = test_db();
+        db.save_host(&host_with_profile("h1", Some("fortios"), T1)).unwrap();
+        let mut b = bundle();
+        b.hosts = vec![host_with_profile("h1", None, T2)]; // written by an older client
+        db.import_backup_bundle(&b, true).unwrap();
+        assert_eq!(db.get_host("h1").unwrap().unwrap().highlight_profile.as_deref(), Some("fortios"));
+    }
+
+    #[test]
+    fn merge_import_from_old_client_keeps_highlight_profile() {
+        let db = test_db();
+        db.save_host(&host_with_profile("h1", Some("fortios"), T1)).unwrap();
+        let mut b = bundle();
+        b.hosts = vec![host_with_profile("h1", None, T2)];
+        db.import_backup_bundle(&b, false).unwrap();
+        let h = db.get_host("h1").unwrap().unwrap();
+        assert_eq!(h.highlight_profile.as_deref(), Some("fortios"));
+        assert_eq!(h.updated_at, T2);
+    }
+
+    #[test]
+    fn old_bundle_json_without_field_deserializes() {
+        let json = serde_json::to_value(host("h1", None, None)).unwrap();
+        let mut obj = json.as_object().unwrap().clone();
+        obj.remove("highlight_profile");
+        let h: Host = serde_json::from_value(serde_json::Value::Object(obj)).unwrap();
+        assert_eq!(h.highlight_profile, None);
     }
 }

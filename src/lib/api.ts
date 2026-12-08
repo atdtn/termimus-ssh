@@ -13,6 +13,8 @@ export interface Host {
   last_connected_at?: string | null;
   os_icon?: string | null;
   jump_host_id?: string | null;
+  /** "auto" | "off" | a highlight profile id; null/absent = auto. */
+  highlight_profile?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -30,6 +32,7 @@ export interface HostInput {
   tags: string[];
   os_icon?: string | null;
   jump_host_id?: string | null;
+  highlight_profile?: string | null;
 }
 
 export interface KeychainItem {
