@@ -1,0 +1,53 @@
+{
+  "format": "termimus-highlight",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "linux",
+      "name": "Linux",
+      "extends": "common",
+      "rules": [
+        {
+          "id": "timestamp",
+          "name": "Timestamps",
+          "pattern": "^[A-Z][a-z]{2} [ \\d]\\d \\d\\d:\\d\\d:\\d\\d|\\b\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?(?:Z|[+-]\\d\\d:?\\d\\d)?|^\\[\\s*\\d+\\.\\d+\\]",
+          "color": "muted",
+          "priority": 80,
+          "examples": ["Dec  8 22:48:11", "2026-12-08T22:48:11Z", "[   12.345678]"]
+        },
+        {
+          "id": "systemd-ok",
+          "name": "Service running",
+          "pattern": "\\bactive \\((?:running|exited)\\)",
+          "color": "success",
+          "priority": 55,
+          "examples": ["active (running)", "active (exited)"]
+        },
+        {
+          "id": "systemd-failed",
+          "name": "Service failed",
+          "pattern": "\\bfailed \\(Result: [\\w-]+\\)",
+          "color": "error",
+          "priority": 55,
+          "examples": ["failed (Result: exit-code)"]
+        },
+        {
+          "id": "systemd-inactive",
+          "name": "Service stopped",
+          "pattern": "\\binactive \\(dead\\)",
+          "color": "muted",
+          "priority": 55,
+          "examples": ["inactive (dead)"]
+        },
+        {
+          "id": "shell-error",
+          "name": "Shell errors",
+          "pattern": "Permission denied|No such file or directory|command not found|Segmentation fault|Out of memory|Killed process \\d+",
+          "color": "error",
+          "priority": 55,
+          "examples": ["Permission denied", "No such file or directory", "command not found", "Killed process 1234"]
+        }
+      ]
+    }
+  ]
+}

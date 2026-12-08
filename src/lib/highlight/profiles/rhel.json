@@ -1,0 +1,45 @@
+{
+  "format": "termimus-highlight",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "rhel",
+      "name": "RHEL / Fedora",
+      "extends": "linux",
+      "rules": [
+        {
+          "id": "dnf-error",
+          "name": "dnf errors",
+          "pattern": "^(?:Error|Problem):",
+          "color": "error",
+          "priority": 56,
+          "examples": ["Error:", "Problem:"]
+        },
+        {
+          "id": "dnf-done",
+          "name": "dnf complete",
+          "pattern": "\\bComplete!",
+          "color": "success",
+          "priority": 56,
+          "examples": ["Complete!"]
+        },
+        {
+          "id": "dnf-noop",
+          "name": "Nothing to do",
+          "pattern": "\\bNothing to do\\.",
+          "color": "muted",
+          "priority": 56,
+          "examples": ["Nothing to do."]
+        },
+        {
+          "id": "selinux-denied",
+          "name": "SELinux denials",
+          "pattern": "\\bavc:\\s+denied",
+          "color": "error",
+          "priority": 56,
+          "examples": ["avc:  denied"]
+        }
+      ]
+    }
+  ]
+}

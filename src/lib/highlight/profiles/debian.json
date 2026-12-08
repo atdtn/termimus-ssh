@@ -1,0 +1,53 @@
+{
+  "format": "termimus-highlight",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "debian",
+      "name": "Debian / Ubuntu",
+      "extends": "linux",
+      "rules": [
+        {
+          "id": "apt-error",
+          "name": "apt errors",
+          "pattern": "^(?:E:|Err:\\d+)",
+          "color": "error",
+          "priority": 56,
+          "examples": ["E:", "Err:2"]
+        },
+        {
+          "id": "apt-warning",
+          "name": "apt warnings",
+          "pattern": "^W:",
+          "color": "warning",
+          "priority": 56,
+          "examples": ["W:"]
+        },
+        {
+          "id": "apt-progress",
+          "name": "apt progress",
+          "pattern": "^(?:Hit|Get|Ign):\\d+",
+          "color": "muted",
+          "priority": 56,
+          "examples": ["Hit:1", "Get:2"]
+        },
+        {
+          "id": "dpkg-error",
+          "name": "dpkg errors",
+          "pattern": "dpkg: error processing package",
+          "color": "error",
+          "priority": 56,
+          "examples": ["dpkg: error processing package"]
+        },
+        {
+          "id": "apt-setup",
+          "name": "Package set up",
+          "pattern": "^Setting up",
+          "color": "success",
+          "priority": 56,
+          "examples": ["Setting up"]
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,9 @@
 import { parseProfileFile } from "./schema";
 import type { ProfileDef } from "./types";
 import common from "./profiles/common.json";
+import linux from "./profiles/linux.json";
+import debian from "./profiles/debian.json";
+import rhel from "./profiles/rhel.json";
 
 /**
  * Validates profile files. An invalid file (for example a regex feature the
@@ -26,7 +29,7 @@ export function loadProfiles(files: unknown[]): {
   return { profiles, errors };
 }
 
-const loaded = loadProfiles([common]);
+const loaded = loadProfiles([common, linux, debian, rhel]);
 for (const error of loaded.errors) {
   console.error(`[highlight] built-in profile skipped: ${error}`);
 }
