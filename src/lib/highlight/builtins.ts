@@ -5,6 +5,8 @@ import common from "./profiles/common.json";
 import linux from "./profiles/linux.json";
 import debian from "./profiles/debian.json";
 import rhel from "./profiles/rhel.json";
+import ciscoIos from "./profiles/cisco-ios.json";
+import dellOs10 from "./profiles/dell-os10.json";
 
 /**
  * Validates profile files. An invalid file (for example a regex feature the
@@ -29,7 +31,7 @@ export function loadProfiles(files: unknown[]): {
   return { profiles, errors };
 }
 
-const loaded = loadProfiles([common, linux, debian, rhel]);
+const loaded = loadProfiles([common, linux, debian, rhel, ciscoIos, dellOs10]);
 for (const error of loaded.errors) {
   console.error(`[highlight] built-in profile skipped: ${error}`);
 }

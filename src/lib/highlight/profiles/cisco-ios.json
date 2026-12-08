@@ -1,0 +1,208 @@
+{
+  "format": "termimus-highlight",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "cisco-ios",
+      "name": "Cisco IOS / IOS XE",
+      "extends": "common",
+      "rules": [
+        {
+          "id": "prompt",
+          "name": "Prompt",
+          "pattern": "^[\\w.-]+(?:\\([\\w/.-]+\\))?[#>]",
+          "color": "command",
+          "priority": 85,
+          "examples": ["Router#", "Router(config-if)#", "Switch>"]
+        },
+        {
+          "id": "cli-error",
+          "name": "CLI errors",
+          "pattern": "^% ?(?:Invalid input|Incomplete command|Ambiguous command|Unknown command|Bad mask).*$",
+          "color": "error",
+          "priority": 90,
+          "examples": ["% Invalid input detected at '^' marker.", "% Incomplete command."]
+        },
+        {
+          "id": "caret",
+          "name": "Error marker",
+          "pattern": "(?<=^\\s*)\\^(?=\\s*$)",
+          "color": "error",
+          "priority": 90,
+          "examples": ["^"]
+        },
+        {
+          "id": "syslog-error",
+          "name": "Syslog: critical/error",
+          "pattern": "%[A-Z][A-Z0-9_]*(?:-[A-Z][A-Z0-9_]*)*-[0-3]-[A-Z0-9_]+:?",
+          "color": "error",
+          "priority": 75,
+          "examples": ["%LINK-3-UPDOWN:"]
+        },
+        {
+          "id": "syslog-warning",
+          "name": "Syslog: warning",
+          "pattern": "%[A-Z][A-Z0-9_]*(?:-[A-Z][A-Z0-9_]*)*-4-[A-Z0-9_]+:?",
+          "color": "warning",
+          "priority": 75,
+          "examples": ["%SYS-4-CONFIG_NEWER:"]
+        },
+        {
+          "id": "syslog-info",
+          "name": "Syslog: notice/info",
+          "pattern": "%[A-Z][A-Z0-9_]*(?:-[A-Z][A-Z0-9_]*)*-[56]-[A-Z0-9_]+:?",
+          "color": "info",
+          "priority": 75,
+          "examples": ["%LINEPROTO-5-UPDOWN:", "%SYS-6-LOGGINGHOST_STARTSTOP:"]
+        },
+        {
+          "id": "syslog-debug",
+          "name": "Syslog: debug",
+          "pattern": "%[A-Z][A-Z0-9_]*(?:-[A-Z][A-Z0-9_]*)*-7-[A-Z0-9_]+:?",
+          "color": "debug",
+          "priority": 75,
+          "examples": ["%IP-7-DEBUG:"]
+        },
+        {
+          "id": "admin-down",
+          "name": "Administratively down",
+          "pattern": "\\badministratively down\\b",
+          "color": "warning",
+          "priority": 70,
+          "examples": ["administratively down"]
+        },
+        {
+          "id": "err-disabled",
+          "name": "Err-disabled",
+          "pattern": "\\b(?:err-disabled|errdisable)\\b",
+          "color": "error",
+          "priority": 70,
+          "examples": ["err-disabled", "errdisable"]
+        },
+        {
+          "id": "interface",
+          "name": "Interfaces",
+          "pattern": "(?<![\\w/-])(?:(?:GigabitEthernet|TenGigabitEthernet|TwentyFiveGigE|FortyGigabitEthernet|HundredGigE|FastEthernet|AppGigabitEthernet|Ethernet|Port-channel|Vlan|Loopback|Tunnel|Serial)\\s?\\d+(?:/\\d+)*|(?:Twe|Eth|Gi|Te|Fo|Hu|Fa|Po|Lo|Tu|Se|Ap)(?:\\d+(?:/\\d+)*|\\s\\d+(?:/\\d+)+))(?:\\.\\d+)?(?![\\w/])",
+          "flags": "i",
+          "color": "interface",
+          "priority": 65,
+          "examples": ["GigabitEthernet0/1", "Gi1/0/1", "Te1/1/1", "Port-channel10", "Vlan10", "Eth 1/1/1"]
+        },
+        {
+          "id": "routing-ok",
+          "name": "Routing: established",
+          "pattern": "\\b(?:Established|FULL)\\b",
+          "color": "success",
+          "priority": 55,
+          "examples": ["Established", "FULL"]
+        },
+        {
+          "id": "routing-transit",
+          "name": "Routing: not established",
+          "pattern": "\\b(?:Idle|Active|Connect|OpenSent|OpenConfirm|2WAY|INIT|EXSTART|EXCHANGE|LOADING)\\b",
+          "color": "warning",
+          "priority": 55,
+          "examples": ["Idle", "Active", "OpenSent", "EXSTART"]
+        },
+        {
+          "id": "stp-fwd",
+          "name": "STP forwarding",
+          "pattern": "\\b(?:FWD|forwarding)\\b",
+          "color": "success",
+          "priority": 55,
+          "examples": ["FWD", "forwarding"]
+        },
+        {
+          "id": "stp-block",
+          "name": "STP blocking",
+          "pattern": "\\bBKN\\*?|\\b(?:BLK|blocking)\\b",
+          "color": "error",
+          "priority": 55,
+          "examples": ["BLK", "BKN*", "blocking"]
+        },
+        {
+          "id": "stp-learn",
+          "name": "STP learning",
+          "pattern": "\\b(?:LRN|LIS)\\b",
+          "color": "warning",
+          "priority": 55,
+          "examples": ["LRN", "LIS"]
+        },
+        {
+          "id": "no-shutdown",
+          "name": "no shutdown",
+          "pattern": "\\bno shutdown\\b",
+          "color": "success",
+          "priority": 52,
+          "examples": ["no shutdown"]
+        },
+        {
+          "id": "shutdown",
+          "name": "shutdown",
+          "pattern": "\\bshutdown\\b",
+          "color": "warning",
+          "priority": 50,
+          "examples": ["shutdown"]
+        },
+        {
+          "id": "permit",
+          "name": "permit",
+          "pattern": "\\bpermit\\b",
+          "color": "success",
+          "priority": 50,
+          "examples": ["permit"]
+        },
+        {
+          "id": "deny",
+          "name": "deny",
+          "pattern": "\\bdeny\\b",
+          "color": "error",
+          "priority": 50,
+          "examples": ["deny"]
+        },
+        {
+          "id": "building",
+          "name": "Building configuration",
+          "pattern": "Building configuration\\.\\.\\.",
+          "color": "muted",
+          "priority": 50,
+          "examples": ["Building configuration..."]
+        },
+        {
+          "id": "ok-bracket",
+          "name": "[OK]",
+          "pattern": "\\[OK\\]",
+          "color": "success",
+          "priority": 50,
+          "examples": ["[OK]"]
+        },
+        {
+          "id": "up",
+          "name": "Up",
+          "pattern": "\\bup\\b",
+          "flags": "i",
+          "color": "success",
+          "priority": 45,
+          "examples": ["up", "UP"]
+        },
+        {
+          "id": "down",
+          "name": "Down",
+          "pattern": "\\bdown\\b",
+          "flags": "i",
+          "color": "error",
+          "priority": 45,
+          "examples": ["down", "DOWN"]
+        },
+        {
+          "id": "notconnect",
+          "name": "Not connected",
+          "pattern": "\\bnotconnect\\b",
+          "color": "muted",
+          "priority": 45,
+          "examples": ["notconnect"]
+        }
+      ]
+    }
+  ]
+}

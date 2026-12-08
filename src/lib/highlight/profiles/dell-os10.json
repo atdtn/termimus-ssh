@@ -1,0 +1,32 @@
+{
+  "format": "termimus-highlight",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "dell-os10",
+      "name": "Dell OS10",
+      "extends": "cisco-ios",
+      "rules": [
+        {
+          "id": "interface",
+          "name": "Interfaces",
+          "pattern": "(?<![\\w/-])(?:ethernet|port-channel|vlan|mgmt|loopback)\\s?\\d+(?:/\\d+)*(?::\\d+)?(?![\\w/])",
+          "flags": "i",
+          "color": "interface",
+          "priority": 66,
+          "examples": ["ethernet1/1/2", "Ethernet 1/1/1", "port-channel10", "mgmt1/1/1", "ethernet1/1/5:1"]
+        },
+        {
+          "id": "cli-error",
+          "name": "CLI errors",
+          "pattern": "^% Error:.*$",
+          "color": "error",
+          "priority": 90,
+          "examples": [
+            "% Error: Invalid input at \"^\" marker."
+          ]
+        }
+      ]
+    }
+  ]
+}
