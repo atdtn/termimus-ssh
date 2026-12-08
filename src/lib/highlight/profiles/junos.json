@@ -1,0 +1,127 @@
+{
+  "format": "termimus-highlight",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "junos",
+      "name": "Juniper Junos",
+      "extends": "common",
+      "rules": [
+        {
+          "id": "prompt",
+          "name": "Prompt",
+          "pattern": "^[\\w.-]+@[\\w.-]+[>#]|^\\[edit(?: [^\\]]*)?\\]$",
+          "color": "command",
+          "priority": 85,
+          "examples": ["admin@mx1>", "admin@mx1#", "[edit interfaces ge-0/0/1]", "[edit]"]
+        },
+        {
+          "id": "cli-error",
+          "name": "CLI errors",
+          "pattern": "^error:.*$|\\bsyntax error\\b.*$|\\bunknown command\\.|\\bmissing mandatory statement\\b.*$",
+          "color": "error",
+          "priority": 90,
+          "examples": ["error: configuration check-out failed", "syntax error, expecting <command>.", "unknown command."]
+        },
+        {
+          "id": "commit-ok",
+          "name": "Commit succeeded",
+          "pattern": "\\bcommit complete\\b|\\bconfiguration check succeeds\\b",
+          "color": "success",
+          "priority": 90,
+          "examples": ["commit complete", "configuration check succeeds"]
+        },
+        {
+          "id": "last-commit",
+          "name": "Last commit header",
+          "pattern": "^## Last (?:commit|changed):.*$",
+          "color": "muted",
+          "priority": 80,
+          "examples": ["## Last commit: 2026-12-08 22:00:00 CET by admin"]
+        },
+        {
+          "id": "interface",
+          "name": "Interfaces",
+          "pattern": "(?<![\\w/-])(?:(?:ge|xe|et|mge|fe|so|at|t1|e1)-\\d+/\\d+/\\d+(?::\\d+)?|ae\\d+|irb|lo0|em\\d+|fxp\\d+|me\\d+|vme)(?:\\.\\d+)?(?![\\w/-])",
+          "color": "interface",
+          "priority": 65,
+          "examples": ["ge-0/0/0", "xe-0/1/2:3", "ge-0/0/0.0", "ae0.100", "lo0.0", "irb.10", "fxp0"]
+        },
+        {
+          "id": "keyword",
+          "name": "Configuration commands",
+          "pattern": "(?<=^\\s*|[>#]\\s+)(?:set|delete|deactivate|activate|edit|commit|show|request|rollback)\\b",
+          "color": "keyword",
+          "priority": 60,
+          "examples": ["set", "delete", "show"]
+        },
+        {
+          "id": "inactive",
+          "name": "Inactive configuration",
+          "pattern": "\\binactive:",
+          "color": "warning",
+          "priority": 60,
+          "examples": ["inactive:"]
+        },
+        {
+          "id": "bgp-ok",
+          "name": "BGP established",
+          "pattern": "\\bEstabl(?:ished)?\\b",
+          "color": "success",
+          "priority": 55,
+          "examples": ["Establ", "Established"]
+        },
+        {
+          "id": "bgp-transit",
+          "name": "BGP not established",
+          "pattern": "\\b(?:Active|Connect|Idle|OpenSent|OpenConfirm)\\b",
+          "color": "warning",
+          "priority": 55,
+          "examples": ["Active", "Idle", "OpenConfirm"]
+        },
+        {
+          "id": "alarm-major",
+          "name": "Major alarm",
+          "pattern": "\\bMajor\\b",
+          "color": "error",
+          "priority": 55,
+          "examples": ["Major"]
+        },
+        {
+          "id": "alarm-minor",
+          "name": "Minor alarm",
+          "pattern": "\\bMinor\\b",
+          "color": "warning",
+          "priority": 55,
+          "examples": ["Minor"]
+        },
+        {
+          "id": "up",
+          "name": "Up",
+          "pattern": "\\bup\\b",
+          "flags": "i",
+          "color": "success",
+          "priority": 45,
+          "examples": ["up"]
+        },
+        {
+          "id": "down",
+          "name": "Down",
+          "pattern": "\\bdown\\b",
+          "flags": "i",
+          "color": "error",
+          "priority": 45,
+          "examples": ["down"]
+        },
+        {
+          "id": "route-count",
+          "name": "Route counters",
+          "pattern": "(?<![\\w/.-])\\d+/\\d+/\\d+(?:/\\d+)?(?![\\w/])",
+          "color": "muted",
+          "priority": 40,
+          "examples": ["8/10/10/2", "2/4/0"]
+        }
+      ]
+    }
+  ]
+}

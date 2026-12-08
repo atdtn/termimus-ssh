@@ -70,6 +70,24 @@ const FIXTURES: Record<string, Row[]> = {
     ["interface port-channel10", [["port-channel10", "dell-os10/interface"]]],
     ["% Error: Invalid input at \"^\" marker.", [["% Error: Invalid input at \"^\" marker.", "dell-os10/cli-error"]]],
   ],
+  "junos": [
+    ["admin@mx1> show interfaces terse", [["admin@mx1>", "junos/prompt"], ["show", "junos/keyword"]]],
+    ["ge-0/0/0                up    up", [["ge-0/0/0", "junos/interface"], ["up", "junos/up"], ["up", "junos/up"]]],
+    ["ge-0/0/0.0             up    up   inet     10.0.0.1/30", [["ge-0/0/0.0", "junos/interface"], ["up", "junos/up"], ["up", "junos/up"], ["10.0.0.1/30", "common/ipv4"]]],
+    ["xe-0/1/2:3             up    down", [["xe-0/1/2:3", "junos/interface"], ["up", "junos/up"], ["down", "junos/down"]]],
+    ["ae0.100  up  up  inet  192.168.1.1/24", [["ae0.100", "junos/interface"], ["up", "junos/up"], ["up", "junos/up"], ["192.168.1.1/24", "common/ipv4"]]],
+    ["10.0.0.2   65001   1200   1300   0   1   1d 2:03:04 Establ", [["10.0.0.2", "common/ipv4"], ["Establ", "junos/bgp-ok"]]],
+    ["  inet.0: 8/10/10/2", [["8/10/10/2", "junos/route-count"]]],
+    ["10.0.0.3   65002   0  0  0  3  5:01 Idle (Removal in progress)", [["10.0.0.3", "common/ipv4"], ["Idle", "junos/bgp-transit"]]],
+    ["[edit interfaces ge-0/0/1]", [["[edit interfaces ge-0/0/1]", "junos/prompt"]]],
+    ["admin@mx1# set interfaces ge-0/0/1 unit 0 family inet address 10.1.1.1/24", [["admin@mx1#", "junos/prompt"], ["set", "junos/keyword"], ["ge-0/0/1", "junos/interface"], ["10.1.1.1/24", "common/ipv4"]]],
+    ["error: configuration check-out failed", [["error: configuration check-out failed", "junos/cli-error"]]],
+    ["syntax error, expecting <command>.", [["syntax error, expecting <command>.", "junos/cli-error"]]],
+    ["commit complete", [["commit complete", "junos/commit-ok"]]],
+    ["inactive: interfaces ge-0/0/2", [["inactive:", "junos/inactive"], ["ge-0/0/2", "junos/interface"]]],
+    ["2026-12-08 22:48:11 CET  Major  PEM 0 Not OK", [["Major", "junos/alarm-major"]]],
+    ["## Last commit: 2026-12-08 22:00:00 CET by admin", [["## Last commit: 2026-12-08 22:00:00 CET by admin", "junos/last-commit"]]],
+  ],
 };
 
 for (const [profileId, rows] of Object.entries(FIXTURES)) {
