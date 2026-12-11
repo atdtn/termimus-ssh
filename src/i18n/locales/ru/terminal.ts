@@ -57,6 +57,9 @@ export const terminalRu = {
     dock: "Поместить в эту панель",
   },
   contextMenu: {
+    highlighting: "Подсветка: {{profile}}",
+    highlightingOff: "Выключена",
+    highlightingHostDefault: "Как у хоста",
     copy: "Копировать",
     paste: "Вставить",
     selectAll: "Выбрать всё",
